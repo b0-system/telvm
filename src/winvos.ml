@@ -30,7 +30,7 @@ let arm64_data =
   let iso_url = "https://aka.ms/DownloadValidationOS_arm64" in
   let pwsh_url =
     "https://github.com/PowerShell/PowerShell/releases/download/\
-     v7.5.4/PowerShell-7.5.4-win-arm64.zip"
+     v7.6.6/PowerShell-7.6.6-win-arm64.zip"
   in
   { arch = Os.Arch.arm64;
     iso = Data_file.make Telvm ~filename:"winvos-arm64.iso" ~src:(Url iso_url);
@@ -42,7 +42,7 @@ let x86_64_data =
   let iso_url = "https://aka.ms/DownloadValidationOS" in
   let pwsh_url =
     "https://github.com/PowerShell/PowerShell/releases/download/\
-     v7.5.4/PowerShell-7.5.4-win-x64.zip"
+     v7.6.6/PowerShell-7.6.6-win-x64.zip"
   in
   { arch = Os.Arch.x86_64;
     iso =
@@ -216,16 +216,16 @@ SET IMAGE=%SRC%\ValidationOS.wim
 %DISM% /Mount-Image /ImageFile:%IMAGE% /Index:1 /MountDir:%MOUNT%
 
 %DISM% /Image:%MOUNT% /Add-Package ^
-/PackagePath:%SRC%\cabs\neutral\Microsoft-WinVOS-Connectivity-Package.cab ^
-/PackagePath:%SRC%\cabs\en-us\Microsoft-WinVOS-Connectivity-Package.cab ^
+/PackagePath:%SRC%\cabs\Common\neutral\Microsoft-WinVOS-Connectivity-Package.cab ^
+/PackagePath:%SRC%\cabs\Common\en-us\Microsoft-WinVOS-Connectivity-Package.cab ^
 /PackagePath:%SRC%\cabs\Extra\neutral\Microsoft-OneCore-SerialConsole-Package.cab ^
 /PackagePath:%SRC%\cabs\Extra\en-us\Microsoft-OneCore-SerialConsole-Package.cab ^
-/PackagePath:%SRC%\cabs\neutral\Microsoft-WinVOS-Provisioning-Package.cab ^
-/PackagePath:%SRC%\cabs\en-us\Microsoft-WinVOS-Provisioning-Package.cab ^
-/PackagePath:%SRC%\cabs\neutral\Microsoft-WinVOS-Filesystems-Package.cab ^
-/PackagePath:%SRC%\cabs\en-us\Microsoft-WinVOS-Filesystems-Package.cab ^
-/PackagePath:%SRC%\cabs\neutral\Microsoft-WinVOS-DiskTools-Package.cab ^
-/PackagePath:%SRC%\cabs\en-us\Microsoft-WinVOS-DiskTools-Package.cab
+/PackagePath:%SRC%\cabs\Common\neutral\Microsoft-WinVOS-Provisioning-Package.cab ^
+/PackagePath:%SRC%\cabs\Common\en-us\Microsoft-WinVOS-Provisioning-Package.cab ^
+/PackagePath:%SRC%\cabs\Common\neutral\Microsoft-WinVOS-Filesystems-Package.cab ^
+/PackagePath:%SRC%\cabs\Common\en-us\Microsoft-WinVOS-Filesystems-Package.cab ^
+/PackagePath:%SRC%\cabs\Common\neutral\Microsoft-WinVOS-DiskTools-Package.cab ^
+/PackagePath:%SRC%\cabs\Common\en-us\Microsoft-WinVOS-DiskTools-Package.cab
 
 %DISM% /Image:%MOUNT% /Add-Driver /ForceUnsigned ^
 |} ^ drivers ^
@@ -398,7 +398,8 @@ module Imager = struct
       Log.stdout (fun m -> m "Copying bcdboot.exe");
       let file = "bcdboot.exe" in
       let cab =
-        Filepath.v "cabs/neutral/Microsoft-WinVOS-Provisioning-Package.cab"
+        Filepath.v
+          "cabs/Common/neutral/Microsoft-WinVOS-Provisioning-Package.cab"
       in
       let cab = Filepath.(bootstrap_winvos_mount // cab) in
       let force = true and make_path = false in

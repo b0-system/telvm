@@ -583,7 +583,7 @@ bootstraping is created via:
 {@sh[
 telvm image create --size 2G bootstrap.img
 telvm cp -rc @telvm/winvos_$HOST_ARCH.iso/ bootstrap.img/
-telvm with-cwd @telvm/winvos_x86_64.iso/cabs/neutral/ -- \
+telvm with-cwd @telvm/winvos_x86_64.iso/cabs/Common/neutral/ -- \
       cabextract -p Microsoft-WinVOS-Provisioning-Package.cab \
       -F '*/bcdboot.exe' | \
       telvm cp - bootstrap.img/bcdboot.exe
