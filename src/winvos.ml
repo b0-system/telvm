@@ -500,7 +500,9 @@ module Imager = struct
         let imager_arch = get_imager_arch imager in
         Ok (imager, imager_arch)
     | None ->
-        let imager_arch = Os.Arch.get () in
+        let imager_arch = match imager_arch with
+        | Some arch -> arch | None -> Os.Arch.get ()
+        in
         let imager = get_filepath ~data_dir ~imager_arch None in
         let* exists = Os.File.exists imager in
         if exists then Ok (imager, get_imager_arch imager) else
