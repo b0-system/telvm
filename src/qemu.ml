@@ -146,7 +146,26 @@ let uefi_drive ~uefi_code:(code, format) =
 
 (* Networking parameters *)
 
+type net_portmap = int * int
+
 let nic_virtio_net_pci = "user,model=virtio-net-pci"
+
+let net_portmap_of_string s = match String.split_first ~sep:":" s with
+| None -> Error (Fmt.str "%a: Expected PORT:PORT" Fmt.text_string_literal s)
+| Some (host, guest) ->
+    (* FIXME add that to Net.Url.Authority or Net.Endpoint *)
+    let parse_port s = match int_of_string s with
+    | v -> Ok v
+    | exception Failure _ ->
+        Error (Fmt.str "%a: Could not parse port" Fmt.text_string_literal s)
+    in
+    let* host = parse_port host in
+    let* guest = parse_port guest in
+    Ok (host, guest)
+
+let net_portmap_to_string (host, guest) =
+  Fmt.str "hostfwd=tcp:127.0.0.1:%d-:%d" host guest
+
 
 (* USB devices *)
 
@@ -346,8 +365,8 @@ let choose_drive_devices ~use_virtio drives =
   | Failure e -> Error e
 
 let cmd
-    ~guest_arch ~accel ~mem_size ~use_virtio ~drives ~graphic ~use_ramfb
-    ~use_usb_input
+    ~guest_arch ~accel ~mem_size ~use_virtio ~net_portmaps ~drives ~graphic
+    ~use_ramfb ~use_usb_input
   =
   let host_os = Os.Name.get () in
   let host_arch = Os.Arch.get () in
@@ -358,7 +377,9 @@ let cmd
   let* uefi_code = uefi_code ~host_os ~guest_arch in
   let uefi_drive = uefi_drive ~uefi_code in
   let nic =
-    if use_virtio then Cmd.(arg "-nic" % nic_virtio_net_pci) else Cmd.empty
+    let net_portmaps = List.map net_portmap_to_string net_portmaps in
+    let nic = String.concat "," (nic_virtio_net_pci :: net_portmaps) in
+    if use_virtio then Cmd.(arg "-nic" % nic) else Cmd.empty
   in
   let device_usb_qemu_xhci = device_usb_qemu_xhci () in
   let usb_input_devices =

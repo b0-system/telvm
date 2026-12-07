@@ -27,7 +27,7 @@ let get_guest_arch ~guest_arch ~drives = match guest_arch with
 
 let run
     ~config ~guest_arch ~accel ~mem_size ~dry_run ~drives ~graphic
-    ~use_ramfb ~use_virtio ~use_usb_input
+    ~use_ramfb ~use_virtio ~net_portmaps ~use_usb_input
   =
   Log.if_error ~use:Cmdliner.Cmd.Exit.some_error @@
   let data_dir = Tool_config.data_dir config in
@@ -38,7 +38,7 @@ let run
     let guest_arch = get_guest_arch ~guest_arch ~drives in
     Qemu.cmd
       ~guest_arch ~accel ~mem_size ~drives ~graphic
-      ~use_ramfb ~use_virtio ~use_usb_input
+      ~use_ramfb ~use_virtio ~net_portmaps ~use_usb_input
   in
   let* () =
     if dry_run
@@ -118,7 +118,11 @@ let cmd =
        no USB driver."
     in
     Arg.(value & flag & info ["no-usb-input"] ~doc)
+  and+ net_portmaps =
+    let doc = "Network port maps. For now just TCP host to guest. Repeatable" in
+    Arg.(value & opt_all Tool_cli.net_portmap_conv [] &
+         info ["p"; "net-portmap"] ~doc)
   in
   run ~config ~guest_arch ~drives ~accel ~mem_size ~dry_run ~graphic
-    ~use_ramfb ~use_virtio:(not no_virtio)
+    ~use_ramfb ~use_virtio:(not no_virtio) ~net_portmaps
     ~use_usb_input:(not no_usb_input)

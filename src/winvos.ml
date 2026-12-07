@@ -449,7 +449,7 @@ module Imager = struct
       in
       Qemu.cmd
         ~guest_arch:bootstrap_arch ~accel ~mem_size ~drives ~use_virtio:false
-        ~use_usb_input:false ~graphic:true ~use_ramfb:false
+        ~net_portmaps:[] ~use_usb_input:false ~graphic:true ~use_ramfb:false
     in
     let* () = Os.Cmd.run qemu in
     Ok ()

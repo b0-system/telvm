@@ -79,7 +79,6 @@ let drive_device_and_data_dir_path_conv =
   let docv = "[@](IMAGE|DIR)[@DEVICE]" in
   Arg.Conv.make ~completion ~parser ~pp ~docv ()
 
-
 let complete_inside_image ~image ~token =
   Result.join @@
   Result.map_error (fun e -> "Cannot mount image for completion") @@
@@ -139,6 +138,12 @@ let image_path_conv =
   in
   let completion = Arg.Completion.make ~context:config complete in
   Arg.Conv.of_conv ~completion B0_std_cli.path ~docv:"[@][IMAGE/]PATH"
+
+let net_portmap_conv =
+  let docv = "PORT:PORT" in
+  let parser = Qemu.net_portmap_of_string in
+  let pp ppf (h, g) = Fmt.pf ppf "%d:%d" h g in
+  Arg.Conv.make ~docv ~parser ~pp ()
 
 (* Cli fragments *)
 

@@ -142,7 +142,7 @@ let create
   let* qemu =
     Qemu.cmd
       ~guest_arch:imager_arch ~accel ~mem_size ~drives ~use_virtio:true
-      ~use_usb_input:true ~graphic:false ~use_ramfb:false
+      ~net_portmaps:[] ~use_usb_input:true ~graphic:false ~use_ramfb:false
   in
   if dry_run
   then (Log.stdout (fun m -> m "%a" Adhoc.pp_dry_run qemu); Ok 0) else

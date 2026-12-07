@@ -15,6 +15,7 @@ val data_dir_path_conv : Filepath.t Arg.Conv.t
 val drive_device_and_data_dir_path_conv :
   (Qemu.drive_device option * Filepath.t) Arg.Conv.t
 val image_path_conv : Filepath.t Arg.Conv.t
+val net_portmap_conv : Qemu.net_portmap Arg.Conv.t
 
 (** {1:cli Cli fragments} *)
 
@@ -29,6 +30,7 @@ val image_file_system : Disk_image.file_system Term.t
 val byte_size : default:string -> int Term.t
 val accel : string option Term.t
 val mem_size : string option Term.t
+
 
 (** {2:arch Architecture} *)
 

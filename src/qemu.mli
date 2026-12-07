@@ -61,7 +61,13 @@ val uefi_drive : uefi_code:(Filepath.t * string) -> Cmd.t
 
 (** {1:networking Networking parameters} *)
 
+type net_portmap = int * int
+
+
 val nic_virtio_net_pci : string
+
+val net_portmap_of_string : string -> (net_portmap, string) result
+val net_portmap_to_string : net_portmap -> string
 
 (** {1:usb USB devices}
 
@@ -162,6 +168,7 @@ val cmd :
   accel:string option ->
   mem_size:string option ->
   use_virtio:bool ->
+  net_portmaps:net_portmap list ->
   drives:drive list ->
   graphic:bool ->
   use_ramfb:bool ->
